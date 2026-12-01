@@ -1,7 +1,7 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
-import type { Book, CartItem, OrderItem } from "./types";
+import type { Book, CartItem, Order, OrderItem } from "./types";
 
 const app = express();
 const port = Number(process.env.API_PORT ?? 4000);
@@ -12,8 +12,8 @@ const books: Book[] = [
 ];
 
 const cart: CartItem[] = [];
-const orders: OrderItem[][] = [];
-let lastOrder: OrderItem[] = [];
+const orders: Order[] = [];
+let lastOrder: Order | null = null;
 
 app.use(cors({ origin: "http://localhost:3000" }));
 app.use(express.json());
@@ -110,7 +110,7 @@ app.post("/api/checkout", (_req, res) => {
     return;
   }
 
-  lastOrder = cart.map((item) => {
+  const items: OrderItem[] = cart.map((item) => {
     const book = books.find((entry) => entry.id === item.bookId);
 
     return {
@@ -119,6 +119,11 @@ app.post("/api/checkout", (_req, res) => {
       price: (book?.price ?? 0) * item.quantity,
     };
   });
+
+  lastOrder = {
+    placedAt: new Date().toISOString(),
+    items,
+  };
 
   orders.push(lastOrder);
   cart.length = 0;

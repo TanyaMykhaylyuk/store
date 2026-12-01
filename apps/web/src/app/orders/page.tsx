@@ -1,11 +1,11 @@
 import Link from "next/link";
-import type { OrderItem } from "@store/types";
+import type { Order } from "@store/types";
 
 type OrdersResponse = {
-  data: OrderItem[][];
+  data: Order[];
 };
 
-async function getOrders(): Promise<OrderItem[][]> {
+async function getOrders(): Promise<Order[]> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
   const res = await fetch(`${apiUrl}/api/orders`, { cache: "no-store" });
 
@@ -29,13 +29,18 @@ export default async function OrdersPage() {
       {orders.length === 0 ? (
         <p>No orders yet</p>
       ) : (
-        orders.map((items, index) => {
-          const total = items.reduce((sum, item) => sum + item.price, 0);
+        orders.map((order, index) => {
+          const total = order.items.reduce((sum, item) => sum + item.price, 0);
 
           return (
             <section key={index}>
+              <p>
+                {new Date(order.placedAt).toLocaleString("en-GB", {
+                  hour12: false,
+                })}
+              </p>
               <ul>
-                {items.map((item) => (
+                {order.items.map((item) => (
                   <li key={item.title}>
                     {item.title} × {item.quantity}
                   </li>

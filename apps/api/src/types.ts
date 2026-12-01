@@ -15,3 +15,8 @@ export type OrderItem = {
   quantity: number;
   price: number;
 };
+
+export type Order = {
+  placedAt: string;
+  items: OrderItem[];
+};
