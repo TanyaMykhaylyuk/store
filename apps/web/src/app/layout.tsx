@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import { Newsreader, Outfit } from "next/font/google";
 import "./globals.css";
+
+const sans = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
+const serif = Newsreader({ subsets: ["latin"], variable: "--font-newsreader" });
 
 export const metadata: Metadata = {
   title: "Bookstore",
@@ -12,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>{children}</body>
     </html>
   );
